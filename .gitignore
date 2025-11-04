@@ -1,2 +1,5 @@
 node_modules
+venv_py310/
+__pycache__/
+*.pyc
 node_modules
