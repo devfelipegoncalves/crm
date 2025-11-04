@@ -13,6 +13,17 @@
                 <h1><?php echo SITE_NAME; ?></h1>
             </div>
             <div class="user-info">
+                <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰ Menu</button>
+                
+                <button class="theme-toggle" onclick="toggleTheme()" title="Alternar tema">
+                    <svg id="theme-icon-light" style="display: none;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    <svg id="theme-icon-dark" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                    </svg>
+                </button>
+                
                 <span>Olá, <?php echo $_SESSION['usuario_nome']; ?></span>
                 <span class="badge badge-<?php echo isAdmin() ? 'primary' : 'success'; ?>">
                     <?php echo isAdmin() ? 'Admin' : 'Cliente'; ?>
@@ -22,9 +33,11 @@
         </div>
     </header>
     
+    <div class="mobile-overlay" id="mobileOverlay" onclick="toggleMobileMenu()"></div>
+    
     <div class="container">
         <?php if (isAdmin()): ?>
-        <aside class="sidebar">
+        <aside class="sidebar" id="sidebar">
             <nav>
                 <ul>
                     <li>
@@ -63,11 +76,17 @@
                             📦 Produtos
                         </a>
                     </li>
+                    <li>
+                        <a href="<?php echo BASE_URL; ?>/admin/previsoes.php" 
+                           class="<?php echo (basename($_SERVER['PHP_SELF']) == 'previsoes.php') ? 'active' : ''; ?>">
+                            🤖 Previsões ML
+                        </a>
+                    </li>
                 </ul>
             </nav>
         </aside>
         <?php else: ?>
-        <aside class="sidebar">
+        <aside class="sidebar" id="sidebar">
             <nav>
                 <ul>
                     <li>

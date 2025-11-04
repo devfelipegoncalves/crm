@@ -17,20 +17,27 @@ $cliente = $stmt->fetch();
 if (!$cliente) {
     $erro = 'Você não está vinculado a nenhum cliente. Entre em contato com o administrador.';
     $chamados = [];
+    $produtos = [];
 } else {
     // Buscar chamados do cliente
     $stmt = $pdo->prepare("
         SELECT c.*, 
                cl.nome as cliente_nome,
-               u.nome as responsavel_nome
+               u.nome as responsavel_nome,
+               p.nome as produto_nome
         FROM chamados c
         INNER JOIN clientes cl ON c.cliente_id = cl.id
         LEFT JOIN usuarios u ON c.responsavel_id = u.id
+        LEFT JOIN produtos p ON c.produto_id = p.id
         WHERE c.cliente_id = ?
         ORDER BY c.criado_em DESC
     ");
     $stmt->execute([$cliente['id']]);
     $chamados = $stmt->fetchAll();
+    
+    // Buscar produtos para o select
+    $stmt = $pdo->query("SELECT id, nome FROM produtos WHERE ativo = 1 ORDER BY nome");
+    $produtos = $stmt->fetchAll();
 }
 
 include '../includes/header.php';
@@ -134,6 +141,18 @@ include '../includes/header.php';
             <div class="form-group">
                 <label for="titulo">Título *</label>
                 <input type="text" id="titulo" name="titulo" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="produto_id">Produto/Serviço</label>
+                <select id="produto_id" name="produto_id" class="form-control">
+                    <option value="">Nenhum</option>
+                    <?php foreach ($produtos as $produto): ?>
+                        <option value="<?php echo $produto['id']; ?>">
+                            <?php echo htmlspecialchars($produto['nome']); ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
             </div>
             
             <div class="form-group">

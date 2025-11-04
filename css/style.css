@@ -14,22 +14,44 @@
     --dark: #1f2937;
     --light: #f9fafb;
     --border: #e5e7eb;
+    --bg-main: #f9fafb;
+    --bg-card: #ffffff;
+    --text-primary: #1f2937;
+    --text-secondary: #6b7280;
+}
+
+[data-theme="dark"] {
+    --primary: #3b82f6;
+    --primary-dark: #2563eb;
+    --success: #22c55e;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --info: #06b6d4;
+    --dark: #f9fafb;
+    --light: #1f2937;
+    --border: #374151;
+    --bg-main: #111827;
+    --bg-card: #1f2937;
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
 }
 
 body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-    background-color: var(--light);
-    color: #374151;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
     line-height: 1.6;
+    transition: background-color 0.3s, color 0.3s;
 }
 
 /* Header */
 .header {
-    background: white;
+    background: var(--bg-card);
     box-shadow: 0 1px 3px rgba(0,0,0,0.1);
     position: sticky;
     top: 0;
     z-index: 100;
+    transition: background-color 0.3s;
 }
 
 .header-content {
@@ -39,6 +61,8 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
 }
 
 .logo h1 {
@@ -50,10 +74,34 @@ body {
     display: flex;
     align-items: center;
     gap: 1rem;
+    flex-wrap: wrap;
 }
 
 .user-info span {
     font-weight: 500;
+    color: var(--text-primary);
+}
+
+.theme-toggle {
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+    padding: 0.5rem;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+}
+
+.theme-toggle:hover {
+    background: var(--primary);
+    color: white;
+}
+
+.theme-toggle svg {
+    width: 20px;
+    height: 20px;
 }
 
 /* Sidebar */
@@ -93,25 +141,60 @@ body {
 .main-content {
     flex: 1;
     padding: 2rem;
+    transition: margin-left 0.3s;
+}
+
+@media (max-width: 768px) {
+    .main-content {
+        padding: 1rem;
+    }
+    
+    .container {
+        flex-direction: column;
+    }
 }
 
 .page-header {
     margin-bottom: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
 }
 
 .page-header h2 {
     font-size: 1.875rem;
-    color: var(--dark);
+    color: var(--text-primary);
     margin-bottom: 0.5rem;
+}
+
+@media (max-width: 768px) {
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .page-header h2 {
+        font-size: 1.5rem;
+    }
 }
 
 /* Cards */
 .card {
-    background: white;
+    background: var(--bg-card);
     border-radius: 8px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.1);
     padding: 1.5rem;
     margin-bottom: 1.5rem;
+    transition: background-color 0.3s;
+}
+
+@media (max-width: 768px) {
+    .card {
+        padding: 1rem;
+        overflow-x: auto;
+    }
 }
 
 .card-header {
@@ -121,11 +204,13 @@ body {
     margin-bottom: 1.5rem;
     padding-bottom: 1rem;
     border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 1rem;
 }
 
 .card-header h3 {
     font-size: 1.25rem;
-    color: var(--dark);
+    color: var(--text-primary);
 }
 
 /* Stats Cards */
@@ -136,17 +221,24 @@ body {
     margin-bottom: 2rem;
 }
 
+@media (max-width: 768px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
 .stat-card {
-    background: white;
+    background: var(--bg-card);
     border-radius: 8px;
     padding: 1.5rem;
     box-shadow: 0 1px 3px rgba(0,0,0,0.1);
     border-left: 4px solid var(--primary);
+    transition: background-color 0.3s;
 }
 
 .stat-card h4 {
     font-size: 0.875rem;
-    color: #6b7280;
+    color: var(--text-secondary);
     text-transform: uppercase;
     margin-bottom: 0.5rem;
 }
@@ -154,7 +246,7 @@ body {
 .stat-card .value {
     font-size: 2rem;
     font-weight: bold;
-    color: var(--dark);
+    color: var(--text-primary);
 }
 
 /* Buttons */
@@ -238,10 +330,11 @@ select.form-control {
 table {
     width: 100%;
     border-collapse: collapse;
+    min-width: 600px;
 }
 
 table thead {
-    background: var(--light);
+    background: var(--bg-main);
 }
 
 table th,
@@ -251,13 +344,21 @@ table td {
     border-bottom: 1px solid var(--border);
 }
 
+@media (max-width: 768px) {
+    table th,
+    table td {
+        padding: 0.5rem;
+        font-size: 0.875rem;
+    }
+}
+
 table th {
     font-weight: 600;
-    color: var(--dark);
+    color: var(--text-primary);
 }
 
 table tbody tr:hover {
-    background: var(--light);
+    background: var(--bg-main);
 }
 
 /* Badges */
@@ -331,22 +432,32 @@ table tbody tr:hover {
     width: 100%;
     height: 100%;
     background: rgba(0,0,0,0.5);
+    overflow-y: auto;
 }
 
 .modal.active {
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 1rem;
 }
 
 .modal-content {
-    background: white;
+    background: var(--bg-card);
     border-radius: 8px;
     padding: 2rem;
     max-width: 600px;
     width: 90%;
     max-height: 90vh;
     overflow-y: auto;
+    transition: background-color 0.3s;
+}
+
+@media (max-width: 768px) {
+    .modal-content {
+        padding: 1.5rem;
+        width: 95%;
+    }
 }
 
 .modal-header {
@@ -356,10 +467,53 @@ table tbody tr:hover {
     margin-bottom: 1.5rem;
 }
 
+.modal-header h3 {
+    color: var(--text-primary);
+}
+
 .modal-close {
     font-size: 1.5rem;
     cursor: pointer;
-    color: #6b7280;
+    color: var(--text-secondary);
+}
+
+/* Charts Container */
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+@media (max-width: 768px) {
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.chart-card {
+    background: var(--bg-card);
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.chart-card h3 {
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+    font-size: 1.125rem;
+}
+
+.chart-container {
+    width: 100%;
+    height: 400px;
+    position: relative;
+}
+
+@media (max-width: 768px) {
+    .chart-container {
+        height: 300px;
+    }
 }
 
 /* Login Page */

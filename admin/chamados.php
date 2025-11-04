@@ -36,6 +36,10 @@ $chamados = $stmt->fetchAll();
 $stmt = $pdo->query("SELECT id, nome FROM clientes WHERE ativo = 1 ORDER BY nome");
 $clientes = $stmt->fetchAll();
 
+// Buscar produtos para o select
+$stmt = $pdo->query("SELECT id, nome FROM produtos WHERE ativo = 1 ORDER BY nome");
+$produtos = $stmt->fetchAll();
+
 // Buscar usuários admin para responsável
 $stmt = $pdo->query("SELECT id, nome FROM usuarios WHERE tipo = 'admin' AND ativo = 1 ORDER BY nome");
 $usuarios = $stmt->fetchAll();
@@ -150,6 +154,18 @@ include '../includes/header.php';
             </div>
             
             <div class="form-group">
+                <label for="produto_id">Produto/Serviço</label>
+                <select id="produto_id" name="produto_id" class="form-control">
+                    <option value="">Nenhum</option>
+                    <?php foreach ($produtos as $produto): ?>
+                        <option value="<?php echo $produto['id']; ?>">
+                            <?php echo htmlspecialchars($produto['nome']); ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            
+            <div class="form-group">
                 <label for="responsavel_id">Responsável</label>
                 <select id="responsavel_id" name="responsavel_id" class="form-control">
                     <option value="">Não atribuído</option>
@@ -214,6 +230,7 @@ function editarChamado(chamado) {
     document.getElementById('chamadoId').value = chamado.id;
     document.getElementById('titulo').value = chamado.titulo;
     document.getElementById('cliente_id').value = chamado.cliente_id;
+    document.getElementById('produto_id').value = chamado.produto_id || '';
     document.getElementById('responsavel_id').value = chamado.responsavel_id || '';
     document.getElementById('prioridade').value = chamado.prioridade;
     document.getElementById('status').value = chamado.status;
@@ -287,9 +304,12 @@ document.querySelector('[onclick*="openModal(\'modalChamado\')"]').addEventListe
     document.getElementById('chamadoId').value = '';
     document.getElementById('titulo').value = '';
     document.getElementById('cliente_id').value = '';
+    document.getElementById('produto_id').value = '';
     document.getElementById('responsavel_id').value = '';
     document.getElementById('prioridade').value = 'media';
     document.getElementById('descricao').value = '';
     document.getElementById('statusGroup').style.display = 'none';
 });
 </script>
+
+<?php include '../includes/footer.php'; ?>

@@ -1,14 +1,14 @@
 <?php
 // Configurações do banco de dados
 define('DB_HOST', 'localhost');
-define('DB_NAME', 'crm_system');
+define('DB_NAME', 'crm_desktop');
 define('DB_USER', 'root');
 define('DB_PASS', '');
 define('DB_CHARSET', 'utf8mb4');
 
 // Configurações da aplicação
 define('BASE_URL', 'http://localhost/crm');
-define('SITE_NAME', 'CRM System');
+define('SITE_NAME', 'DESKTOP');
 
 // Conexão com o banco de dados
 try {

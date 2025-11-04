@@ -20,6 +20,7 @@ try {
             $descricao = sanitize($_POST['descricao']);
             $prioridade = sanitize($_POST['prioridade']);
             $cliente_id = (int)$_POST['cliente_id'];
+            $produto_id = !empty($_POST['produto_id']) ? (int)$_POST['produto_id'] : null;
             $responsavel_id = !empty($_POST['responsavel_id']) ? (int)$_POST['responsavel_id'] : null;
             
             // Se não for admin, usar o cliente vinculado ao usuário
@@ -39,14 +40,15 @@ try {
             }
             
             $stmt = $pdo->prepare("
-                INSERT INTO chamados (titulo, descricao, prioridade, cliente_id, responsavel_id, criado_por) 
-                VALUES (?, ?, ?, ?, ?, ?)
+                INSERT INTO chamados (titulo, descricao, prioridade, cliente_id, produto_id, responsavel_id, criado_por) 
+                VALUES (?, ?, ?, ?, ?, ?, ?)
             ");
             $stmt->execute([
                 $titulo, 
                 $descricao, 
                 $prioridade, 
-                $cliente_id, 
+                $cliente_id,
+                $produto_id,
                 $responsavel_id,
                 $_SESSION['usuario_id']
             ]);
@@ -67,12 +69,13 @@ try {
             $prioridade = sanitize($_POST['prioridade']);
             $status = sanitize($_POST['status']);
             $cliente_id = (int)$_POST['cliente_id'];
+            $produto_id = !empty($_POST['produto_id']) ? (int)$_POST['produto_id'] : null;
             $responsavel_id = !empty($_POST['responsavel_id']) ? (int)$_POST['responsavel_id'] : null;
             
             $stmt = $pdo->prepare("
                 UPDATE chamados 
                 SET titulo = ?, descricao = ?, prioridade = ?, status = ?, 
-                    cliente_id = ?, responsavel_id = ?
+                    cliente_id = ?, produto_id = ?, responsavel_id = ?
                 WHERE id = ?
             ");
             $stmt->execute([
@@ -80,7 +83,8 @@ try {
                 $descricao, 
                 $prioridade, 
                 $status,
-                $cliente_id, 
+                $cliente_id,
+                $produto_id,
                 $responsavel_id, 
                 $id
             ]);
