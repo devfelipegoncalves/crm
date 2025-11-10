@@ -125,4 +125,6 @@ include '../includes/header.php';
     </div>
 </div>
 
+<script src="../js/script.js"></script>
+
 <?php include '../includes/footer.php'; ?>

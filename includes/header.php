@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo $pageTitle ?? SITE_NAME; ?></title>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>/css/style.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=home" />
 </head>
 <body>
     <header class="header">
@@ -13,7 +14,7 @@
                 <h1><?php echo SITE_NAME; ?></h1>
             </div>
             <div class="user-info">
-                <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰ Menu</button>
+                <!--<button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰ Menu</button>-->
                 
                 <button class="theme-toggle" onclick="toggleTheme()" title="Alternar tema">
                     <svg id="theme-icon-light" style="display: none;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -43,7 +44,7 @@
                     <li>
                         <a href="<?php echo BASE_URL; ?>/admin/dashboard.php" 
                            class="<?php echo (basename($_SERVER['PHP_SELF']) == 'dashboard.php') ? 'active' : ''; ?>">
-                            📊 Dashboard
+                            📊 Início
                         </a>
                     </li>
                     <li>
@@ -79,7 +80,7 @@
                     <li>
                         <a href="<?php echo BASE_URL; ?>/admin/previsoes.php" 
                            class="<?php echo (basename($_SERVER['PHP_SELF']) == 'previsoes.php') ? 'active' : ''; ?>">
-                            🤖 Previsões ML
+                            🤖 Dashboards
                         </a>
                     </li>
                 </ul>

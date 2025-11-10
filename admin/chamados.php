@@ -53,8 +53,12 @@ include '../includes/header.php';
 </div>
 
 <div class="card">
+    <div class="search-box">
+        <input type="text" id="searchChamados" class="form-control" placeholder="Pesquisar chamados (título, cliente, responsável...)">
+    </div>
+    
     <div class="table-responsive">
-        <table>
+        <table id="tabelaChamados">
             <thead>
                 <tr>
                     <th>ID</th>
@@ -224,6 +228,24 @@ include '../includes/header.php';
 
 <script src="../js/script.js"></script>
 <script>
+// Filtro de pesquisa em tempo real
+document.getElementById('searchChamados').addEventListener('input', function() {
+    const searchTerm = this.value.toLowerCase();
+    const table = document.getElementById('tabelaChamados');
+    const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+    
+    for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        const text = row.textContent.toLowerCase();
+        
+        if (text.includes(searchTerm)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    }
+});
+
 function editarChamado(chamado) {
     document.getElementById('modalChamadoTitulo').textContent = 'Editar Chamado';
     document.getElementById('chamadoAction').value = 'update';

@@ -59,8 +59,12 @@ include '../includes/header.php';
                 Você ainda não possui chamados. Clique em "Novo Chamado" para criar seu primeiro chamado.
             </p>
         <?php else: ?>
+            <div class="search-box">
+                <input type="text" id="searchChamados" class="form-control" placeholder="Pesquisar seus chamados...">
+            </div>
+            
             <div class="table-responsive">
-                <table>
+                <table id="tabelaChamados">
                     <thead>
                         <tr>
                             <th>ID</th>
@@ -193,6 +197,27 @@ include '../includes/header.php';
 
 <script src="../js/script.js"></script>
 <script>
+// Filtro de pesquisa
+const searchInput = document.getElementById('searchChamados');
+if (searchInput) {
+    searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        const table = document.getElementById('tabelaChamados');
+        const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+        
+        for (let i = 0; i < rows.length; i++) {
+            const row = rows[i];
+            const text = row.textContent.toLowerCase();
+            
+            if (text.includes(searchTerm)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        }
+    });
+}
+
 function verDetalhes(chamado) {
     const prioridadeClass = {
         'baixa': 'info',

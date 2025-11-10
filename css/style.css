@@ -112,7 +112,7 @@ body {
 
 .sidebar {
     width: 260px;
-    background: white;
+    background: var(--bg-card);
     border-right: 1px solid var(--border);
     padding: 2rem 0;
 }
@@ -306,6 +306,8 @@ body {
     border-radius: 6px;
     font-size: 0.9375rem;
     transition: border-color 0.2s;
+    color: var(--text-secondary);
+    background: var(--bg-main);
 }
 
 .form-control:focus {
