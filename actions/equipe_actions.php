@@ -1,23 +1,22 @@
-
-<?php
-// ============================================
-// actions/equipe_actions.php
-// ============================================
-?>
 <?php
 require_once '../config/database.php';
 requireAdmin();
 
 // GET para buscar membros
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['action']) && $_GET['action'] === 'get_members') {
-    $equipe_id = (int)$_GET['equipe_id'];
-    
-    $stmt = $pdo->prepare("SELECT id FROM usuarios WHERE equipe_id = ? AND tipo = 'admin' AND ativo = 1");
-    $stmt->execute([$equipe_id]);
-    $membros = $stmt->fetchAll(PDO::FETCH_COLUMN);
-    
     header('Content-Type: application/json');
-    echo json_encode($membros);
+    
+    try {
+        $equipe_id = (int)$_GET['equipe_id'];
+        
+        $stmt = $pdo->prepare("SELECT id FROM usuarios WHERE equipe_id = ? AND tipo = 'admin' AND ativo = 1");
+        $stmt->execute([$equipe_id]);
+        $membros = $stmt->fetchAll(PDO::FETCH_COLUMN);
+        
+        echo json_encode($membros);
+    } catch (Exception $e) {
+        echo json_encode(['error' => $e->getMessage()]);
+    }
     exit;
 }
 
@@ -84,7 +83,7 @@ try {
                 }
                 
                 $pdo->commit();
-                setAlert('success', 'Membros atualizados com sucesso!');
+                setAlert('success', 'Membros da equipe atualizados com sucesso!');
             } catch (Exception $e) {
                 $pdo->rollBack();
                 throw $e;

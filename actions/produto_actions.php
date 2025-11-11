@@ -1,9 +1,4 @@
 <?php
-// ============================================
-// actions/produto_actions.php
-// ============================================
-?>
-<?php
 require_once '../config/database.php';
 requireAdmin();
 
