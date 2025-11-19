@@ -4,57 +4,64 @@ requireAdmin();
 
 $pageTitle = 'Chamados - ' . SITE_NAME;
 
-// Buscar chamados
-$stmt = $pdo->query("
+// Capturar ordenação
+$ordem = isset($_GET['ordem']) ? $_GET['ordem'] : 'desc';
+$orderBy = $ordem === 'asc' ? 'ASC' : 'DESC';
+
+// Buscar chamados com ordenação
+$stmt = $pdo->prepare("
     SELECT c.*, 
            cl.nome as cliente_nome,
+           eq.nome as equipe_nome,
            u.nome as responsavel_nome,
            criador.nome as criado_por_nome
     FROM chamados c
     INNER JOIN clientes cl ON c.cliente_id = cl.id
+    LEFT JOIN equipes eq ON c.equipe_id = eq.id
     LEFT JOIN usuarios u ON c.responsavel_id = u.id
     LEFT JOIN usuarios criador ON c.criado_por = criador.id
-    ORDER BY 
-        CASE c.status 
-            WHEN 'aberto' THEN 1
-            WHEN 'em_andamento' THEN 2
-            WHEN 'aguardando' THEN 3
-            WHEN 'resolvido' THEN 4
-            ELSE 5
-        END,
-        CASE c.prioridade
-            WHEN 'urgente' THEN 1
-            WHEN 'alta' THEN 2
-            WHEN 'media' THEN 3
-            ELSE 4
-        END,
-        c.criado_em DESC
+    ORDER BY c.id $orderBy
 ");
+$stmt->execute();
 $chamados = $stmt->fetchAll();
 
 // Buscar clientes para o select
 $stmt = $pdo->query("SELECT id, nome FROM clientes WHERE ativo = 1 ORDER BY nome");
 $clientes = $stmt->fetchAll();
 
-// Buscar produtos para o select
+// Buscar equipes
+$stmt = $pdo->query("SELECT id, nome FROM equipes ORDER BY nome");
+$equipes = $stmt->fetchAll();
+
+// Buscar todos os usuários admin para popular via JavaScript
+$stmt = $pdo->query("SELECT id, nome, equipe_id FROM usuarios WHERE tipo = 'admin' AND ativo = 1 ORDER BY nome");
+$usuarios = $stmt->fetchAll();
+
+// Buscar produtos
 $stmt = $pdo->query("SELECT id, nome FROM produtos WHERE ativo = 1 ORDER BY nome");
 $produtos = $stmt->fetchAll();
-
-// Buscar usuários admin para responsável
-$stmt = $pdo->query("SELECT id, nome FROM usuarios WHERE tipo = 'admin' AND ativo = 1 ORDER BY nome");
-$usuarios = $stmt->fetchAll();
 
 include '../includes/header.php';
 ?>
 
 <div class="page-header">
     <h2>Gerenciar Chamados</h2>
-    <button class="btn btn-primary" onclick="openModal('modalChamado')">+ Novo Chamado</button>
+    <button class="btn btn-primary" onclick="abrirModalNovoChamado()">+ Novo Chamado</button>
 </div>
 
 <div class="card">
-    <div class="search-box">
-        <input type="text" id="searchChamados" class="form-control" placeholder="Pesquisar chamados (título, cliente, responsável...)">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; gap: 1rem; flex-wrap: wrap;">
+        <div class="search-box" style="flex: 1; min-width: 250px;">
+            <input type="text" id="searchChamados" class="form-control" placeholder="Pesquisar chamados (título, cliente, equipe, responsável...)">
+        </div>
+        
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+            <label style="font-weight: 500; color: var(--text-primary); margin: 0;">Ordenar:</label>
+            <select id="ordenacao" class="form-control" style="width: auto; min-width: 150px;" onchange="aplicarOrdenacao()">
+                <option value="desc" <?php echo $ordem === 'desc' ? 'selected' : ''; ?>>Mais recentes</option>
+                <option value="asc" <?php echo $ordem === 'asc' ? 'selected' : ''; ?>>Mais antigos</option>
+            </select>
+        </div>
     </div>
     
     <div class="table-responsive">
@@ -64,6 +71,7 @@ include '../includes/header.php';
                     <th>ID</th>
                     <th>Título</th>
                     <th>Cliente</th>
+                    <th>Equipe</th>
                     <th>Responsável</th>
                     <th>Prioridade</th>
                     <th>Status</th>
@@ -74,7 +82,7 @@ include '../includes/header.php';
             <tbody>
                 <?php foreach ($chamados as $chamado): ?>
                 <tr>
-                    <td>#<?php echo $chamado['id']; ?></td>
+                    <td><strong>#<?php echo $chamado['id']; ?></strong></td>
                     <td>
                         <strong><?php echo htmlspecialchars($chamado['titulo']); ?></strong>
                         <br>
@@ -83,6 +91,13 @@ include '../includes/header.php';
                         </small>
                     </td>
                     <td><?php echo htmlspecialchars($chamado['cliente_nome']); ?></td>
+                    <td>
+                        <?php if ($chamado['equipe_nome']): ?>
+                            <span class="badge badge-info"><?php echo htmlspecialchars($chamado['equipe_nome']); ?></span>
+                        <?php else: ?>
+                            <span style="color: var(--text-secondary);">-</span>
+                        <?php endif; ?>
+                    </td>
                     <td><?php echo $chamado['responsavel_nome'] ? htmlspecialchars($chamado['responsavel_nome']) : '-'; ?></td>
                     <td>
                         <?php
@@ -158,24 +173,32 @@ include '../includes/header.php';
             </div>
             
             <div class="form-group">
-                <label for="produto_id">Produto/Serviço</label>
-                <select id="produto_id" name="produto_id" class="form-control">
-                    <option value="">Nenhum</option>
-                    <?php foreach ($produtos as $produto): ?>
-                        <option value="<?php echo $produto['id']; ?>">
-                            <?php echo htmlspecialchars($produto['nome']); ?>
+                <label for="equipe_id">Equipe</label>
+                <select id="equipe_id" name="equipe_id" class="form-control" onchange="filtrarResponsaveis()">
+                    <option value="">Nenhuma equipe</option>
+                    <?php foreach ($equipes as $equipe): ?>
+                        <option value="<?php echo $equipe['id']; ?>">
+                            <?php echo htmlspecialchars($equipe['nome']); ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
+                <small style="color: var(--text-secondary);">Ao selecionar equipe, apenas membros dela aparecerão como responsáveis</small>
             </div>
             
             <div class="form-group">
                 <label for="responsavel_id">Responsável</label>
                 <select id="responsavel_id" name="responsavel_id" class="form-control">
                     <option value="">Não atribuído</option>
-                    <?php foreach ($usuarios as $usuario): ?>
-                        <option value="<?php echo $usuario['id']; ?>">
-                            <?php echo htmlspecialchars($usuario['nome']); ?>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="produto_id">Produto/Serviço</label>
+                <select id="produto_id" name="produto_id" class="form-control">
+                    <option value="">Nenhum</option>
+                    <?php foreach ($produtos as $produto): ?>
+                        <option value="<?php echo $produto['id']; ?>">
+                            <?php echo htmlspecialchars($produto['nome']); ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
@@ -208,8 +231,8 @@ include '../includes/header.php';
             </div>
             
             <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-primary">Salvar</button>
-                <button type="button" class="btn btn-danger" onclick="closeModal('modalChamado')">Cancelar</button>
+                <button type="submit" class="btn btn-primary">💾 Salvar</button>
+                <button type="button" class="btn btn-danger" onclick="closeModal('modalChamado')">❌ Cancelar</button>
             </div>
         </form>
     </div>
@@ -228,6 +251,53 @@ include '../includes/header.php';
 
 <script src="../js/script.js"></script>
 <script>
+// Variável global com todos os usuários
+const todosUsuarios = <?php echo json_encode($usuarios); ?>;
+
+// Função para aplicar ordenação
+function aplicarOrdenacao() {
+    const ordem = document.getElementById('ordenacao').value;
+    window.location.href = '?ordem=' + ordem;
+}
+
+// Função para filtrar responsáveis baseado na equipe selecionada
+function filtrarResponsaveis() {
+    const equipeId = document.getElementById('equipe_id').value;
+    const responsavelSelect = document.getElementById('responsavel_id');
+    
+    // Limpar select
+    responsavelSelect.innerHTML = '<option value="">Não atribuído</option>';
+    
+    // Se nenhuma equipe selecionada, mostrar todos
+    if (!equipeId) {
+        todosUsuarios.forEach(usuario => {
+            const option = document.createElement('option');
+            option.value = usuario.id;
+            option.textContent = usuario.nome;
+            responsavelSelect.appendChild(option);
+        });
+        return;
+    }
+    
+    // Filtrar apenas usuários da equipe selecionada
+    const usuariosDaEquipe = todosUsuarios.filter(u => u.equipe_id == equipeId);
+    
+    if (usuariosDaEquipe.length === 0) {
+        const option = document.createElement('option');
+        option.value = '';
+        option.textContent = 'Nenhum membro nesta equipe';
+        option.disabled = true;
+        responsavelSelect.appendChild(option);
+    } else {
+        usuariosDaEquipe.forEach(usuario => {
+            const option = document.createElement('option');
+            option.value = usuario.id;
+            option.textContent = usuario.nome;
+            responsavelSelect.appendChild(option);
+        });
+    }
+}
+
 // Filtro de pesquisa em tempo real
 document.getElementById('searchChamados').addEventListener('input', function() {
     const searchTerm = this.value.toLowerCase();
@@ -246,18 +316,46 @@ document.getElementById('searchChamados').addEventListener('input', function() {
     }
 });
 
+function abrirModalNovoChamado() {
+    document.getElementById('modalChamadoTitulo').textContent = 'Novo Chamado';
+    document.getElementById('chamadoAction').value = 'create';
+    document.getElementById('chamadoId').value = '';
+    document.getElementById('titulo').value = '';
+    document.getElementById('cliente_id').value = '';
+    document.getElementById('equipe_id').value = '';
+    document.getElementById('produto_id').value = '';
+    document.getElementById('responsavel_id').value = '';
+    document.getElementById('prioridade').value = 'media';
+    document.getElementById('descricao').value = '';
+    document.getElementById('statusGroup').style.display = 'none';
+    
+    // Carregar todos os usuários inicialmente
+    filtrarResponsaveis();
+    
+    openModal('modalChamado');
+}
+
 function editarChamado(chamado) {
     document.getElementById('modalChamadoTitulo').textContent = 'Editar Chamado';
     document.getElementById('chamadoAction').value = 'update';
     document.getElementById('chamadoId').value = chamado.id;
     document.getElementById('titulo').value = chamado.titulo;
     document.getElementById('cliente_id').value = chamado.cliente_id;
+    document.getElementById('equipe_id').value = chamado.equipe_id || '';
     document.getElementById('produto_id').value = chamado.produto_id || '';
-    document.getElementById('responsavel_id').value = chamado.responsavel_id || '';
     document.getElementById('prioridade').value = chamado.prioridade;
     document.getElementById('status').value = chamado.status;
     document.getElementById('descricao').value = chamado.descricao;
     document.getElementById('statusGroup').style.display = 'block';
+    
+    // Filtrar responsáveis baseado na equipe
+    filtrarResponsaveis();
+    
+    // Depois de filtrar, selecionar o responsável
+    setTimeout(() => {
+        document.getElementById('responsavel_id').value = chamado.responsavel_id || '';
+    }, 100);
+    
     openModal('modalChamado');
 }
 
@@ -288,6 +386,9 @@ function verDetalhes(chamado) {
             <strong>Cliente:</strong> ${chamado.cliente_nome}
         </div>
         <div style="margin-bottom: 1rem;">
+            <strong>Equipe:</strong> ${chamado.equipe_nome || 'Não atribuída'}
+        </div>
+        <div style="margin-bottom: 1rem;">
             <strong>Responsável:</strong> ${chamado.responsavel_nome || 'Não atribuído'}
         </div>
         <div style="margin-bottom: 1rem;">
@@ -300,7 +401,7 @@ function verDetalhes(chamado) {
         </div>
         <div style="margin-bottom: 1rem;">
             <strong>Descrição:</strong><br>
-            <p style="margin-top: 0.5rem; padding: 1rem; background: #f9fafb; border-radius: 6px;">
+            <p style="margin-top: 0.5rem; padding: 1rem; background: var(--bg-main); border-radius: 6px;">
                 ${chamado.descricao}
             </p>
         </div>
@@ -318,20 +419,6 @@ function verDetalhes(chamado) {
     document.getElementById('detalhesConteudo').innerHTML = html;
     openModal('modalDetalhes');
 }
-
-// Resetar formulário ao abrir modal de novo chamado
-document.querySelector('[onclick*="openModal(\'modalChamado\')"]').addEventListener('click', function() {
-    document.getElementById('modalChamadoTitulo').textContent = 'Novo Chamado';
-    document.getElementById('chamadoAction').value = 'create';
-    document.getElementById('chamadoId').value = '';
-    document.getElementById('titulo').value = '';
-    document.getElementById('cliente_id').value = '';
-    document.getElementById('produto_id').value = '';
-    document.getElementById('responsavel_id').value = '';
-    document.getElementById('prioridade').value = 'media';
-    document.getElementById('descricao').value = '';
-    document.getElementById('statusGroup').style.display = 'none';
-});
 </script>
 
 <?php include '../includes/footer.php'; ?>

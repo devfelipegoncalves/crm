@@ -20,6 +20,7 @@ try {
             $descricao = sanitize($_POST['descricao']);
             $prioridade = sanitize($_POST['prioridade']);
             $cliente_id = (int)$_POST['cliente_id'];
+            $equipe_id = !empty($_POST['equipe_id']) ? (int)$_POST['equipe_id'] : null;
             $produto_id = !empty($_POST['produto_id']) ? (int)$_POST['produto_id'] : null;
             $responsavel_id = !empty($_POST['responsavel_id']) ? (int)$_POST['responsavel_id'] : null;
             
